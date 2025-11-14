@@ -1,0 +1,16 @@
+{
+  "date": "2023-11-15",
+  "restaurant": "Test Restaurant",
+  "bookings": [
+    { "time": "12:00", "partySize": 4, "covers": 4 },
+    { "time": "12:30", "partySize": 2, "covers": 2 },
+    { "time": "13:00", "partySize": 6, "covers": 6 },
+    { "time": "18:00", "partySize": 4, "covers": 4 },
+    { "time": "18:30", "partySize": 3, "covers": 3 },
+    { "time": "19:00", "partySize": 8, "covers": 8 }
+  ],
+  "options": {
+    "openTime": "11:00",
+    "closeTime": "22:00"
+  }
+}

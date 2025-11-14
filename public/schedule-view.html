@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rota Schedule - Weekly View</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        header {
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="date"] {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 8px 16px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        button.secondary {
+            background: #6b7280;
+        }
+
+        button.secondary:hover {
+            background: #4b5563;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .day-column {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .day-header {
+            background: #f9fafb;
+            padding: 12px;
+            text-align: center;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .day-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .day-date {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .shifts-container {
+            padding: 8px;
+            min-height: 200px;
+        }
+
+        .shift-card {
+            background: #f0f9ff;
+            border-left: 3px solid #3b82f6;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .shift-card.waiter {
+            background: #f0f9ff;
+            border-left-color: #3b82f6;
+        }
+
+        .shift-card.chef {
+            background: #fef3c7;
+            border-left-color: #f59e0b;
+        }
+
+        .shift-card.manager {
+            background: #f3e8ff;
+            border-left-color: #a855f7;
+        }
+
+        .shift-card.bartender {
+            background: #fce7f3;
+            border-left-color: #ec4899;
+        }
+
+        .shift-card.host {
+            background: #d1fae5;
+            border-left-color: #10b981;
+        }
+
+        .shift-card.runner {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+        }
+
+        .shift-staff {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .shift-role {
+            color: #4b5563;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .shift-time {
+            color: #6b7280;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .shift-duration {
+            background: #e5e7eb;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-left: auto;
+        }
+
+        .no-shifts {
+            text-align: center;
+            padding: 40px 10px;
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1200px) {
+            .schedule-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .schedule-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Weekly Rota Schedule</h1>
+            <div class="header-controls">
+                <div class="date-selector">
+                    <label for="weekStart">Week Starting:</label>
+                    <input type="date" id="weekStart" />
+                    <button onclick="loadSchedule()">Load Schedule</button>
+                </div>
+                <button class="secondary" onclick="exportToCSV()">Export CSV</button>
+            </div>
+        </header>
+
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div id="stats" class="stats" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-value" id="totalShifts">0</div>
+                <div class="stat-label">Total Shifts</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalStaff">0</div>
+                <div class="stat-label">Staff Assigned</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalHours">0</div>
+                <div class="stat-label">Total Hours</div>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            Select a date and click "Load Schedule" to view the weekly rota
+        </div>
+
+        <div id="scheduleGrid" class="schedule-grid" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('weekStart').value = today;
+
+        const API_BASE = 'http://localhost:3000/api';
+
+        async function loadSchedule() {
+            const weekStart = document.getElementById('weekStart').value;
+            if (!weekStart) {
+                showError('Please select a date');
+                return;
+            }
+
+            hideError();
+            showLoading();
+
+            try {
+                // Generate array of 7 days starting from selected date
+                const dates = [];
+                const startDate = new Date(weekStart);
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(startDate);
+                    date.setDate(startDate.getDate() + i);
+                    dates.push(date.toISOString().split('T')[0]);
+                }
+
+                // Fetch schedules for all 7 days
+                const schedulePromises = dates.map(date => 
+                    fetch(`${API_BASE}/schedules/${date}`)
+                        .then(res => res.json())
+                        .catch(() => ({ success: false, date }))
+                );
+
+                const schedules = await Promise.all(schedulePromises);
+                
+                renderSchedule(dates, schedules);
+                calculateStats(schedules);
+            } catch (error) {
+                showError('Failed to load schedules: ' + error.message);
+            }
+        }
+
+        function renderSchedule(dates, schedules) {
+            const grid = document.getElementById('scheduleGrid');
+            grid.innerHTML = '';
+            grid.style.display = 'grid';
+            document.getElementById('loading').style.display = 'none';
+
+            const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+            dates.forEach((date, index) => {
+                const dateObj = new Date(date + 'T12:00:00');
+                const dayName = dayNames[dateObj.getDay()];
+                const schedule = schedules[index];
+
+                const dayColumn = document.createElement('div');
+                dayColumn.className = 'day-column';
+
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.innerHTML = `
+                    <div class="day-name">${dayName}</div>
+                    <div class="day-date">${formatDate(dateObj)}</div>
+                `;
+
+                const shiftsContainer = document.createElement('div');
+                shiftsContainer.className = 'shifts-container';
+
+                if (schedule.success && schedule.schedule && schedule.schedule.shifts.length > 0) {
+                    // Sort shifts by start time
+                    const sortedShifts = [...schedule.schedule.shifts].sort((a, b) => 
+                        a.startTime.localeCompare(b.startTime)
+                    );
+
+                    sortedShifts.forEach(shift => {
+                        const shiftCard = createShiftCard(shift);
+                        shiftsContainer.appendChild(shiftCard);
+                    });
+                } else {
+                    shiftsContainer.innerHTML = '<div class="no-shifts">No shifts scheduled</div>';
+                }
+
+                dayColumn.appendChild(dayHeader);
+                dayColumn.appendChild(shiftsContainer);
+                grid.appendChild(dayColumn);
+            });
+        }
+
+        function createShiftCard(shift) {
+            const card = document.createElement('div');
+            const roleClass = shift.role.toLowerCase().replace(/\s+/g, '-');
+            card.className = `shift-card ${roleClass}`;
+
+            const durationHours = (shift.workingMinutes / 60).toFixed(1);
+
+            card.innerHTML = `
+                <div class="shift-staff">${shift.staffId}</div>
+                <div class="shift-role">${shift.role}</div>
+                <div class="shift-time">
+                    ${shift.startTime} - ${shift.endTime}
+                    <span class="shift-duration">${durationHours}h</span>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function calculateStats(schedules) {
+            const statsDiv = document.getElementById('stats');
+            let totalShifts = 0;
+            let totalMinutes = 0;
+            const uniqueStaff = new Set();
+
+            schedules.forEach(schedule => {
+                if (schedule.success && schedule.schedule) {
+                    totalShifts += schedule.schedule.shifts.length;
+                    schedule.schedule.shifts.forEach(shift => {
+                        totalMinutes += shift.workingMinutes;
+                        uniqueStaff.add(shift.staffId);
+                    });
+                }
+            });
+
+            document.getElementById('totalShifts').textContent = totalShifts;
+            document.getElementById('totalStaff').textContent = uniqueStaff.size;
+            document.getElementById('totalHours').textContent = Math.round(totalMinutes / 60);
+
+            statsDiv.style.display = totalShifts > 0 ? 'flex' : 'none';
+        }
+
+        function formatDate(date) {
+            const month = date.toLocaleString('default', { month: 'short' });
+            const day = date.getDate();
+            return `${month} ${day}`;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('loading').textContent = 'Loading schedules...';
+            document.getElementById('scheduleGrid').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+        }
+
+        async function exportToCSV() {
+            const weekStart = document.getElementById('weekStart').value;
+            if (!weekStart) {
+                showError('Please select a date first');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/schedules/${weekStart}/export.csv`);
+                if (!response.ok) throw new Error('Export failed');
+                
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `rota-${weekStart}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                showError('Failed to export CSV: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
